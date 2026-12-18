@@ -1,9 +1,7 @@
-window.addEventListener("resize", function() {
-
-})
-
-const canvas = document.getElementById("canvas");
-const pen = canvas.getContext("2d");
+const canvas1 = document.getElementById("canvas1");
+const canvas2 = document.getElementById("canvas2");
+const pen = canvas1.getContext("2d");
+const pen2 = canvas2.getContext("2d");
 const square_dimensions = 45;
 
 let px = 300, py = 300;
@@ -31,7 +29,7 @@ const grid = [
 ]
 
 // angle, x effect, y effect
-  let template = [ 
+  let template = [
     [270, 1, -1, "y changes"],
     [180, -1, -1, "x changes"],
     [90, -1, 1, "y changes"],
@@ -94,6 +92,9 @@ function draw_ray(pa, px, py, grid) {
 
   let xgrid;
   let ygrid;
+
+  let final;
+  let finalH = 0;
 
   // upwards
   //if (dy < 0) {
@@ -160,6 +161,8 @@ function draw_ray(pa, px, py, grid) {
         ygrid = Math.ceil(ry / 45); // downwards
       }
 
+       final = [finalH + Math.min(Xdh, Ydh), "h"];
+
     } else if (Xdh < Ydh) { // we have vertical wall hit
       if (dx < 0) { // left side hit
         rx = ox - Xdx;
@@ -177,7 +180,13 @@ function draw_ray(pa, px, py, grid) {
       }
 
       ygrid = Math.floor(ry / 45);
+
+      final = [finalH + Math.min(Xdh, Ydh), "v"];
+    } else {
+      final = [finalH + Math.min(Xdh, Ydh), null];
     }
+
+    finalH += Math.min(Xdh, Ydh);
 
     if (
       ygrid >= 1 &&
@@ -197,13 +206,19 @@ function draw_ray(pa, px, py, grid) {
     oy = ry;
   }
 
+  //let disT = Math.max(Ydh, Xdh);
+
+  //let lineH = 400 / disT;
+
   pen.beginPath();
   pen.strokeStyle = "red";
   pen.moveTo(px+5, py+5);
   pen.lineTo(rx, ry);
   pen.stroke();
 
-  return Math.max(Xdh, Ydh);
+  console.log("here", final);
+
+  return final;
 }
 
 function radian_converter(angle, hypotenuse) { // gets the 
@@ -237,12 +252,37 @@ function get_direction(pa) {
 }
 
 function game_loop() {
-  pen.clearRect(0, 0, canvas.width, canvas.height);
+  current = 0;
+  pen.clearRect(0, 0, canvas1.width, canvas1.height);
+  pen2.clearRect(0, 0, canvas1.width, canvas1.height);
   draw_scene_2d();
   draw_player_2d();
 
   for (angle = pa - 30; angle < pa + 30; angle ++) {
-    draw_ray(angle, px, py, grid);
+    let [distance, direction] = draw_ray(angle, px, py, grid);
+    console.log(distance);
+    console.log(direction);
+    let lineH = (400 * 45) / distance; if (lineH > 400) {lineH = 400};
+    let lineO = 400 - lineH/2;
+
+    if (direction == "h") {
+      pen2.strokeStyle = "Darkred";
+    } else if (direction == "v") {
+      pen2.strokeStyle = "red";
+    }
+
+    pen2.beginPath();
+    pen2.lineWidth = 8;
+    let top = 200 - lineH / 2;
+    let bottom = 200 + lineH / 2;
+
+    pen2.moveTo(current, top);
+    pen2.lineTo(current, bottom);
+    // pen2.moveTo(current, 0);
+    // pen2.lineTo(current, lineO);
+    pen2.stroke();
+
+    current += 8;
   }
   requestAnimationFrame(game_loop);
 }

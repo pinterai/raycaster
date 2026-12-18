@@ -1,8 +1,18 @@
-#canvas {
+#canvas1 {
   position: absolute;
 
   width: 640px;
   height: 400px;
+
+  background-color: grey;
+}
+
+#canvas2 {
+  position: absolute;
+
+  width: 640px;
+  height: 400px;
+  top: 450px;
 
   background-color: grey;
 }
